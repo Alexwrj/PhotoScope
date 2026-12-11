@@ -1,0 +1,16 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cardscope-palette-primary-main);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--cardscope-palette-text-primary);
+  background-color: var(--cardscope-search-highlight);
+}

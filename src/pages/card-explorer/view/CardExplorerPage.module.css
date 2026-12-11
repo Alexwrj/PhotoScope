@@ -1,0 +1,91 @@
+.header {
+  background-color: var(--cardscope-palette-background-paper);
+  border-block-end: 1px solid var(--cardscope-palette-divider);
+}
+
+.headerInner,
+.main {
+  inline-size: 100%;
+  max-inline-size: calc(var(--cardscope-workspace-width) + 2 * var(--cardscope-page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--cardscope-page-gutter);
+}
+
+.headerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cardscope-space-3);
+  min-block-size: var(--cardscope-header-height);
+  padding-block: var(--cardscope-space-3);
+}
+
+.brand,
+.sourceLink {
+  display: flex;
+  align-items: center;
+  gap: var(--cardscope-space-2);
+}
+
+.brandMark,
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+}
+
+.brandMark {
+  inline-size: var(--cardscope-brand-mark-size);
+  border-radius: var(--cardscope-radius-control);
+  background-color: var(--cardscope-palette-primary-main);
+  color: var(--cardscope-palette-primary-contrastText);
+  font-size: 1.25rem;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--cardscope-space-6);
+  padding-block: var(--cardscope-section-space);
+}
+
+.intro {
+  display: grid;
+  gap: var(--cardscope-space-2);
+}
+
+.collection {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.collectionHeader {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--cardscope-collection-header-height);
+  padding: var(--cardscope-space-3) var(--cardscope-space-4);
+  border-block-end: 1px solid var(--cardscope-palette-divider);
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cardscope-space-3);
+  padding: var(--cardscope-section-space) var(--cardscope-space-4);
+  text-align: center;
+}
+
+.emptyIcon {
+  inline-size: var(--cardscope-empty-icon-size);
+  border-radius: var(--cardscope-radius-panel);
+  background-color: var(--cardscope-accent-wash);
+  color: var(--cardscope-palette-primary-main);
+  font-size: 1.375rem;
+}
