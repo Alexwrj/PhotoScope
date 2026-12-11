@@ -8,6 +8,7 @@ import { expect, test } from 'vitest';
 import { cardCollectionQueryKey } from '@/entities/card';
 import { DownloadPanel } from '../index';
 import { createDownloadHarness, sampleCard } from '../test/createDownloadHarness';
+import styles from './DownloadPanel.module.scss';
 
 test('mounts in the idle state without activating the controller', ({ onTestFinished }) => {
   const { viewModel, queryClient, requests, dispose } = createDownloadHarness();
@@ -33,13 +34,17 @@ test('renders real progress without announcing byte ticks and waits for success 
 
   const status = screen.getByRole('status');
   const progress = screen.getByRole('progressbar', { name: 'Collection download progress' });
+  const determinateClass = styles.determinate;
+  if (!determinateClass) throw new Error('Determinate progress styles are missing.');
   act(() => request.progress(128));
   expect(progress).not.toHaveAttribute('aria-valuenow');
+  expect(progress).not.toHaveClass(determinateClass);
   expect(screen.getByText('128 B')).toBeInTheDocument();
   expect(screen.queryByText(/\d+%/)).not.toBeInTheDocument();
 
   act(() => request.progress(66_048, 131_072));
   expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+  expect(screen.getByRole('progressbar')).toHaveClass(determinateClass);
   expect(screen.getByText('50%')).toBeInTheDocument();
   expect(screen.getByText('64.5 KiB / 128 KiB')).toBeInTheDocument();
   expect(screen.getByRole('status')).toBe(status);

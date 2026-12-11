@@ -40,6 +40,7 @@ export const DownloadPanel: React.FC<DownloadPanelProps> = observer(({ viewModel
             <LinearProgress aria-label="Collection download progress" />
           ) : (
             <LinearProgress
+              className={styles.determinate}
               aria-label="Collection download progress"
               variant="determinate"
               value={state.percent}

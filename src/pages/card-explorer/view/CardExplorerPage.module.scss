@@ -1,4 +1,11 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .header {
+  flex-shrink: 0;
   background-color: var(--cardscope-palette-background-paper);
   border-block-end: 1px solid var(--cardscope-palette-divider);
 }
@@ -28,15 +35,11 @@
   gap: var(--cardscope-space-2);
 }
 
-.brandMark,
-.emptyIcon {
+.brandMark {
   display: grid;
   place-items: center;
   flex-shrink: 0;
   aspect-ratio: 1;
-}
-
-.brandMark {
   inline-size: var(--cardscope-brand-mark-size);
   border-radius: var(--cardscope-radius-control);
   background-color: var(--cardscope-palette-primary-main);
@@ -54,6 +57,7 @@
 
 .intro {
   display: grid;
+  flex-shrink: 0;
   gap: var(--cardscope-space-2);
 }
 
@@ -65,27 +69,42 @@
 
 .collectionHeader {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   min-block-size: var(--cardscope-collection-header-height);
   padding: var(--cardscope-space-3) var(--cardscope-space-4);
   border-block-end: 1px solid var(--cardscope-palette-divider);
 }
 
-.emptyState {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--cardscope-space-3);
-  padding: var(--cardscope-section-space) var(--cardscope-space-4);
-  text-align: center;
+.controls {
+  flex-shrink: 0;
 }
 
-.emptyIcon {
-  inline-size: var(--cardscope-empty-icon-size);
-  border-radius: var(--cardscope-radius-panel);
-  background-color: var(--cardscope-accent-wash);
-  color: var(--cardscope-palette-primary-main);
-  font-size: 1.375rem;
+.search {
+  max-inline-size: 26rem;
+  padding: 0 var(--cardscope-space-4) var(--cardscope-space-4);
+}
+
+@media (width < 48rem) {
+  .page {
+    flex: none;
+    block-size: 100dvh;
+    min-block-size: min-content;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 40rem) {
+  .page {
+    flex: none;
+    block-size: 100dvh;
+  }
+
+  .main,
+  .collection {
+    min-block-size: 0;
+  }
+
+  .collection {
+    --card-table-viewport-max-size: none;
+  }
 }

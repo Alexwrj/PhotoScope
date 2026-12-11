@@ -1,14 +1,28 @@
-import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import NorthEastRounded from '@mui/icons-material/NorthEastRounded';
 import StyleOutlined from '@mui/icons-material/StyleOutlined';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
-import styles from './CardExplorerPage.module.css';
+import { observer } from 'mobx-react-lite';
+import { useEffect } from 'react';
+import { DownloadPanel } from '@/features/download-collection';
+import { SearchInput } from '@/features/search-collection';
+import { CardTable } from '@/widgets/card-table';
+import type { CardExplorerModel } from '../model/CardExplorerModel';
+import styles from './CardExplorerPage.module.scss';
 
-export function CardExplorerPage() {
+interface CardExplorerPageProps {
+  readonly model: CardExplorerModel;
+}
+
+export const CardExplorerPage: React.FC<CardExplorerPageProps> = observer(({ model }) => {
+  useEffect(() => {
+    model.mount();
+    return () => model.unmount();
+  }, [model]);
+
   return (
-    <>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <div className={styles.brand}>
@@ -52,14 +66,17 @@ export function CardExplorerPage() {
               Collection
             </Typography>
           </div>
-          <div className={styles.emptyState}>
-            <span className={styles.emptyIcon}>
-              <Inventory2Outlined fontSize="inherit" aria-hidden="true" />
-            </span>
-            <Typography variant="h3">No cards loaded</Typography>
+          <div className={styles.controls}>
+            <DownloadPanel viewModel={model.downloadViewModel} />
+            {model.controller.hasLoadedData && (
+              <div className={styles.search}>
+                <SearchInput viewModel={model.searchViewModel} />
+              </div>
+            )}
           </div>
+          <CardTable controller={model.controller} />
         </Paper>
       </main>
-    </>
+    </div>
   );
-}
+});
