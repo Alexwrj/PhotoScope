@@ -21,6 +21,8 @@ export function CardExplorerPage() {
           </div>
           <Link
             href="https://tcgdex.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
             variant="body2"
             color="textSecondary"
             underline="hover"
