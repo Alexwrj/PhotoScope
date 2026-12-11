@@ -3,20 +3,33 @@ import { cardCollectionSchema, cardSchema } from './card.schema';
 
 const cardWithoutImage = { id: '30th-001', localId: '001', name: 'Exeggcute' };
 const card = { ...cardWithoutImage, image: 'https://assets.tcgdex.net/en/me/30th/001' };
+const cardWithThumbnail = { ...cardWithoutImage, thumbnailUrl: `${card.image}/low.webp` };
 
-test('accepts a card with an asset URL and preserves leading zeroes in its local ID', () => {
-  expect(cardSchema.parse(card)).toEqual(card);
+test.each(['', '/', '//'])(
+  'builds the thumbnail URL for an asset with trailing suffix %j and preserves zeroes in its local ID',
+  (suffix) => {
+    expect(cardSchema.parse({ ...card, image: `${card.image}${suffix}` })).toEqual(
+      cardWithThumbnail,
+    );
+  },
+);
+
+test('only appends the image variant to the URL path', () => {
+  expect(cardSchema.parse({ ...card, image: `${card.image}/?version=1` })).toEqual({
+    ...cardWithThumbnail,
+    thumbnailUrl: `${cardWithThumbnail.thumbnailUrl}?version=1`,
+  });
 });
 
 test('accepts a numeric local ID', () => {
   const numericCard = { ...card, localId: 1 };
 
-  expect(cardSchema.parse(numericCard)).toEqual(numericCard);
+  expect(cardSchema.parse(numericCard)).toEqual({ ...cardWithThumbnail, localId: 1 });
 });
 
 test('accepts a missing image or an explicit null', () => {
   expect(cardSchema.parse(cardWithoutImage)).toEqual(cardWithoutImage);
-  expect(cardSchema.parse({ ...cardWithoutImage, image: null }).image).toBeNull();
+  expect(cardSchema.parse({ ...cardWithoutImage, image: null })).toEqual(cardWithoutImage);
 });
 
 test.each(['id', 'localId', 'name'])('rejects a blank or missing %s', (field) => {

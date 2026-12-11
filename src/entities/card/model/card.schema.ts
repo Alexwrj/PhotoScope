@@ -9,6 +9,12 @@ export const cardSchema = z
     name: nonBlankString,
     image: z.url({ protocol: /^https?$/ }).nullish(),
   })
+  .transform(({ image, ...card }) => {
+    const url = image ? new URL(image) : undefined;
+    if (url) url.pathname = `${url.pathname.replace(/\/+$/, '')}/low.webp`;
+
+    return { ...card, ...(url && { thumbnailUrl: url.href }) };
+  })
   .readonly();
 
 export type Card = z.infer<typeof cardSchema>;

@@ -1,0 +1,104 @@
+.container {
+  min-inline-size: 0;
+}
+
+.count {
+  margin: 0;
+  padding: var(--cardscope-space-3) var(--cardscope-space-4);
+  color: var(--cardscope-palette-text-secondary);
+}
+
+.viewport {
+  max-block-size: min(60vh, 32rem);
+  overflow: auto;
+  border-block-start: 1px solid var(--cardscope-palette-divider);
+
+  &:focus-visible {
+    outline: 2px solid var(--cardscope-palette-primary-main);
+    outline-offset: -2px;
+  }
+}
+
+.table {
+  inline-size: 100%;
+  min-inline-size: 36rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: start;
+
+  th,
+  .row > td {
+    padding-block: 0;
+    padding-inline: var(--cardscope-space-4);
+    border-block-end: 1px solid var(--cardscope-palette-divider);
+  }
+
+  th {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    block-size: 2.5rem;
+    background-color: var(--cardscope-palette-background-default);
+    color: var(--cardscope-palette-text-secondary);
+    text-align: start;
+
+    &:first-child {
+      inline-size: 4.5rem;
+    }
+
+    &:nth-child(3) {
+      inline-size: 32%;
+    }
+
+    &:last-child {
+      inline-size: 7rem;
+    }
+  }
+}
+
+.row > td {
+  block-size: var(--card-table-row-height);
+  overflow: hidden;
+  color: var(--cardscope-palette-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spacer > td {
+  padding: 0;
+  border: 0;
+}
+
+.thumbnail {
+  display: grid;
+  place-items: center;
+  border-radius: var(--cardscope-radius-control);
+  background-color: var(--cardscope-palette-background-default);
+  color: var(--cardscope-palette-text-secondary);
+}
+
+.thumbnailImage {
+  display: block;
+  object-fit: contain;
+}
+
+.match {
+  background-color: var(--cardscope-search-highlight);
+  color: inherit;
+}
+
+.emptyState {
+  margin: 0;
+  padding: var(--cardscope-section-space) var(--cardscope-space-4);
+  color: var(--cardscope-palette-text-secondary);
+  text-align: center;
+
+  p {
+    margin: 0;
+
+    & + p {
+      margin-block-start: var(--cardscope-space-2);
+    }
+  }
+}

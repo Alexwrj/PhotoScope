@@ -22,8 +22,9 @@ function response(
   return { config, data, status, statusText: '', headers: {} };
 }
 
-test('requests the approved collection with its signal and returns validated cards', async () => {
+test('requests the approved collection with its signal and returns a ready thumbnail URL', async () => {
   const { signal } = new AbortController();
+  const image = 'https://assets.tcgdex.net/en/me/30th/001';
   const repository = createRepository(async (config) => {
     expect(config).toMatchObject({
       method: 'get',
@@ -38,12 +39,12 @@ test('requests the approved collection with its signal and returns validated car
     expect(config.signal).toBe(signal);
     expect(cardCollectionQueryKey).toEqual(['tcgdex', config.url, config.params]);
 
-    return response(config, [card]);
+    return response(config, [{ ...card, image }]);
   });
 
   const cards = await repository.loadCollection({ signal });
 
-  expect(cards).toEqual([card]);
+  expect(cards).toEqual([{ ...card, thumbnailUrl: `${image}/low.webp` }]);
   expect(Object.isFrozen(cards)).toBe(true);
   expect(Object.isFrozen(cards[0])).toBe(true);
 });
