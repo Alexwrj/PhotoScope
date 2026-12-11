@@ -8,7 +8,7 @@ export const colors = {
   success: '#059669',
   error: '#DC2626',
   searchHighlight: '#FDE68A',
-};
+} as const;
 
 export const typography = {
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -22,11 +22,11 @@ export const typography = {
   },
   weight: { regular: 400, medium: 500, semibold: 600, bold: 700 },
   lineHeight: { heading: 1.25, body: 1.5 },
-};
+} as const;
 
 export const spacingUnit = 4;
 
-export const radii = { control: 8, panel: 10 };
+export const radii = { control: 8, panel: 10 } as const;
 
 export const dimensions = {
   control: 36,
@@ -36,4 +36,4 @@ export const dimensions = {
   collectionHeader: 52,
   brandMark: 32,
   emptyStateIcon: 48,
-};
+} as const;
