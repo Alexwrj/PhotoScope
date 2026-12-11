@@ -1,7 +1,8 @@
 import type { Card } from './card.schema';
+import { normalizeCardSearchQuery } from './normalizeCardSearchQuery';
 
 export function filterCards(cards: readonly Card[], query: string): readonly Card[] {
-  const search = query.trim().toLowerCase();
+  const search = normalizeCardSearchQuery(query);
   if (!search) return cards;
 
   return cards.filter(({ id, localId, name }) =>
