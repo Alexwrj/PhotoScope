@@ -1,16 +1,17 @@
-import type { AxiosInstance, AxiosRequestConfig } from 'axios';
+import { isAxiosError, type AxiosInstance, type AxiosRequestConfig } from 'axios';
+import { ZodError } from 'zod';
+import type { DownloadProgress } from '@/core/download';
 import { cardCollectionSchema, type Card } from '../model/card.schema';
 import { cardCollectionRequest } from './cardCollectionQuery';
-
-export type DownloadProgress = {
-  readonly loadedBytes: number;
-  readonly totalBytes: number | null;
-};
 
 export type LoadCardsOptions = {
   readonly signal?: AbortSignal;
   readonly onProgress?: (progress: DownloadProgress) => void;
 };
+
+export function isCardCollectionLoadError(error: unknown): boolean {
+  return isAxiosError(error) || error instanceof ZodError;
+}
 
 export class CardRepository {
   constructor(private readonly httpClient: AxiosInstance) {}
