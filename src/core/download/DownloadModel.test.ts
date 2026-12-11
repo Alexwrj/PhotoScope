@@ -32,7 +32,7 @@ test('observes both progress formats and clears bytes and cancellation on a new 
   first.progress(unknownSize);
   const knownSize = { loadedBytes: 64, totalBytes: 128 };
   first.progress(knownSize);
-  model.resetUnlessTracking();
+  model.resetIfInactive();
   expect(model.progress).toBe(knownSize);
   first.finish();
   await first.result;
@@ -63,7 +63,7 @@ test('ignores callbacks after transport abort without recording user cancellatio
   expect(model.progress).toBe(lastProgress);
   expect(model.isCancelled).toBe(false);
 
-  model.resetUnlessTracking();
+  model.resetIfInactive();
   expect(model.progress).toEqual(EMPTY_PROGRESS);
   download.finish();
   await download.result;
@@ -87,7 +87,7 @@ test('ignores callbacks and completion of a cancelled operation during an immedi
   first.progress({ loadedBytes: 20, totalBytes: 20 });
   first.finish();
   await first.result;
-  model.resetUnlessTracking();
+  model.resetIfInactive();
   expect(model.progress).toEqual({ loadedBytes: 14, totalBytes: null });
 
   second.progress({ loadedBytes: 32, totalBytes: 40 });

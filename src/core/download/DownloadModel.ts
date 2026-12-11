@@ -11,14 +11,14 @@ export class DownloadModel {
   progress = EMPTY_PROGRESS;
   isCancelled = false;
 
-  private operation: { readonly signal: AbortSignal } | undefined;
+  private activeOperation: { readonly signal: AbortSignal } | undefined;
 
   constructor() {
     makeObservable(this, {
       progress: observableRef,
       isCancelled: observable,
       track: action,
-      resetUnlessTracking: action,
+      resetIfInactive: action,
       markCancelled: action,
       clearCancellation: action,
     });
@@ -26,29 +26,29 @@ export class DownloadModel {
 
   async track<T>(
     signal: AbortSignal,
-    run: (onProgress: (progress: DownloadProgress) => void) => Promise<T>,
+    execute: (onProgress: (progress: DownloadProgress) => void) => Promise<T>,
   ): Promise<T> {
     const operation = { signal };
-    this.operation = operation;
+    this.activeOperation = operation;
     this.progress = EMPTY_PROGRESS;
     this.clearCancellation();
 
     try {
-      return await run(
+      return await execute(
         action((progress) => {
-          if (this.operation === operation && !signal.aborted && !this.isCancelled) {
+          if (this.activeOperation === operation && !signal.aborted && !this.isCancelled) {
             this.progress = progress;
           }
         }),
       );
     } finally {
       // The next operation may have started before this transport settled.
-      if (this.operation === operation) this.operation = undefined;
+      if (this.activeOperation === operation) this.activeOperation = undefined;
     }
   }
 
-  resetUnlessTracking(): void {
-    if (this.operation && !this.operation.signal.aborted) return;
+  resetIfInactive(): void {
+    if (this.activeOperation && !this.activeOperation.signal.aborted) return;
 
     this.progress = EMPTY_PROGRESS;
     this.clearCancellation();

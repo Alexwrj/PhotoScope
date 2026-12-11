@@ -12,12 +12,12 @@ const EMPTY_CARDS: readonly Card[] = [];
 
 export class CardCollectionController {
   private readonly download = new DownloadModel();
-  private readonly query: ReactiveQuery<readonly Card[]>;
+  private readonly collectionQuery: ReactiveQuery<readonly Card[]>;
 
   private searchQuery = '';
 
   constructor(repository: CardRepository, queryClient: QueryClient) {
-    this.query = new ReactiveQuery(queryClient, {
+    this.collectionQuery = new ReactiveQuery(queryClient, {
       queryKey: cardCollectionQueryKey,
       queryFn: ({ signal }) =>
         this.download.track(signal, (onProgress) =>
@@ -39,7 +39,7 @@ export class CardCollectionController {
   }
 
   get cards(): readonly Card[] {
-    return this.query.data ?? EMPTY_CARDS;
+    return this.collectionQuery.data ?? EMPTY_CARDS;
   }
 
   get filteredCards(): readonly Card[] {
@@ -47,7 +47,7 @@ export class CardCollectionController {
   }
 
   get hasLoadedData(): boolean {
-    return this.query.data !== undefined;
+    return this.collectionQuery.data !== undefined;
   }
 
   get appliedQuery(): string {
@@ -55,20 +55,25 @@ export class CardCollectionController {
   }
 
   get loadState(): CollectionLoadState {
-    const { query, download } = this;
+    const { collectionQuery, download } = this;
 
-    if (query.fetchStatus === 'fetching') return { status: 'loading', progress: download.progress };
-    if (query.fetchStatus === 'paused') return { status: 'paused', progress: download.progress };
+    if (collectionQuery.fetchStatus === 'fetching') {
+      return { status: 'loading', progress: download.progress };
+    }
+    if (collectionQuery.fetchStatus === 'paused') {
+      return { status: 'paused', progress: download.progress };
+    }
     if (download.isCancelled) return { status: 'cancelled' };
-    if (query.status === 'error') return { status: 'error', error: query.error };
+    if (collectionQuery.status === 'error')
+      return { status: 'error', error: collectionQuery.error };
 
-    return { status: query.status === 'success' ? 'success' : 'idle' };
+    return { status: collectionQuery.status === 'success' ? 'success' : 'idle' };
   }
 
   subscribe(): void {
-    this.query.subscribe(({ hasNewData }) => {
-      if (this.query.fetchStatus !== 'idle') {
-        this.download.resetUnlessTracking();
+    this.collectionQuery.subscribe(({ hasNewData }) => {
+      if (this.collectionQuery.fetchStatus !== 'idle') {
+        this.download.resetIfInactive();
       } else if (hasNewData) {
         this.download.clearCancellation();
       }
@@ -76,16 +81,16 @@ export class CardCollectionController {
   }
 
   unsubscribe(): void {
-    this.query.unsubscribe();
+    this.collectionQuery.unsubscribe();
   }
 
   async load(): Promise<void> {
     this.download.clearCancellation();
-    await this.query.fetch();
+    await this.collectionQuery.fetch();
   }
 
   cancel(): Promise<void> {
-    return this.query.cancel(() => this.download.markCancelled());
+    return this.collectionQuery.cancel(() => this.download.markCancelled());
   }
 
   applyQuery(query: string): void {

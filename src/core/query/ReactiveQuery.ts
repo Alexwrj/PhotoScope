@@ -17,15 +17,15 @@ export type ReactiveQueryOptions<TData> = {
 };
 
 export class ReactiveQuery<TData> {
-  private result: QueryObserverResult<TData, unknown> | undefined;
+  private queryResult: QueryObserverResult<TData, unknown> | undefined;
   private unsubscribeObserver: (() => void) | undefined;
 
   constructor(
-    private readonly client: QueryClient,
+    private readonly queryClient: QueryClient,
     private readonly options: ReactiveQueryOptions<TData>,
   ) {
-    makeObservable<this, 'result'>(this, {
-      result: observableRef,
+    makeObservable<this, 'queryResult'>(this, {
+      queryResult: observableRef,
       data: computed,
       error: computed,
       status: computed,
@@ -35,19 +35,19 @@ export class ReactiveQuery<TData> {
   }
 
   get data(): TData | undefined {
-    return this.result?.data;
+    return this.queryResult?.data;
   }
 
   get error(): unknown {
-    return this.result?.error;
+    return this.queryResult?.error;
   }
 
   get status(): QueryStatus {
-    return this.result?.status ?? 'pending';
+    return this.queryResult?.status ?? 'pending';
   }
 
   get fetchStatus(): FetchStatus {
-    return this.result?.fetchStatus ?? 'idle';
+    return this.queryResult?.fetchStatus ?? 'idle';
   }
 
   subscribe(onUpdate?: (update: { readonly hasNewData: boolean }) => void): void {
@@ -56,25 +56,26 @@ export class ReactiveQuery<TData> {
     const { queryKey } = this.options;
     // A disabled observer still replaces the query options. The retryer reads queryFn
     // only when it runs, after the fetch notification or after an offline pause.
-    const pendingQueryFn = this.client.getQueryCache().find<TData, unknown>({
+    const pendingQueryFn = this.queryClient.getQueryCache().find<TData, unknown>({
       queryKey,
       exact: true,
       predicate: (query) => query.state.fetchStatus !== 'idle',
     })?.options.queryFn;
 
-    const observer = new QueryObserver<TData, unknown>(this.client, {
+    const observer = new QueryObserver<TData, unknown>(this.queryClient, {
       queryKey,
       enabled: false,
       ...(pendingQueryFn === undefined ? {} : { queryFn: pendingQueryFn }),
     });
 
-    const update = action((result: QueryObserverResult<TData, unknown>) => {
-      const previous = this.result;
-      this.result = result;
+    const update = action((queryResult: QueryObserverResult<TData, unknown>) => {
+      const previous = this.queryResult;
+      this.queryResult = queryResult;
       onUpdate?.({
         hasNewData:
-          result.isSuccess &&
-          (result.data !== previous?.data || result.dataUpdatedAt !== previous?.dataUpdatedAt),
+          queryResult.isSuccess &&
+          (queryResult.data !== previous?.data ||
+            queryResult.dataUpdatedAt !== previous?.dataUpdatedAt),
       });
     });
 
@@ -93,7 +94,7 @@ export class ReactiveQuery<TData> {
     const { queryKey, queryFn, isExpectedError } = this.options;
 
     try {
-      return await this.client.query({ queryKey, queryFn });
+      return await this.queryClient.query({ queryKey, queryFn });
     } catch (error) {
       if (error instanceof CancelledError || isExpectedError?.(error)) return undefined;
 
@@ -103,10 +104,10 @@ export class ReactiveQuery<TData> {
 
   async cancel(beforeCancel?: () => void): Promise<void> {
     const { queryKey } = this.options;
-    const status = this.client.getQueryState(queryKey)?.fetchStatus;
+    const status = this.queryClient.getQueryState(queryKey)?.fetchStatus;
     if (status === undefined || status === 'idle') return;
 
     beforeCancel?.();
-    await this.client.cancelQueries({ queryKey, exact: true });
+    await this.queryClient.cancelQueries({ queryKey, exact: true });
   }
 }
